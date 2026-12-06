@@ -44,7 +44,7 @@ You can also bind the WebSocket to the root `"/"` path and having `wss://yourser
  
 ## Version Compatibility
 
-The current version is based on **Aedes version 1.0**, which introduces several breaking changes. If your environment requires Aedes version 0.51, you can switch to version 0.15.x of this package.
+The current version is based on **Aedes version 1.2**. Aedes 1.x introduced several breaking changes compared to Aedes 0.51. If your environment requires Aedes version 0.51, you can switch to version 0.15.x of this package.
 
 To install the compatible version using the `version-15` dist-tag:
 ```sh
