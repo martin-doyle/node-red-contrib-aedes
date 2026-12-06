@@ -11,7 +11,7 @@ const should = require('should');
 const fs = require('fs');
 const path = require('path');
 const net = require('net');
-const { logError } = require('./test-utils');
+const { logClientError } = require('./test-utils');
 
 helper.init(require.resolve('node-red'));
 
@@ -60,7 +60,7 @@ function connect (url, options) {
     }
     function onConnect (connack) {
       client.removeListener('error', onConnectError);
-      client.on('error', logError);
+      client.on('error', logClientError(client));
       resolve({ client, connack });
     }
     client.once('error', onConnectError);
@@ -83,11 +83,9 @@ function rawExchange (port, bytes) {
   });
 }
 
-// End a client. Errors after this point (e.g. a socket reset while the
-// broker is unloaded in afterEach) are expected and not logged (Task 9).
+// End a client. Errors during the shutdown (e.g. ECONNRESET over TLS) are
+// not logged by logClientError while client.disconnecting is set (Task 9).
 function end (client) {
-  client.removeAllListeners('error');
-  client.on('error', function () {});
   if (client.disconnected || client.disconnecting) {
     return Promise.resolve();
   }
@@ -442,7 +440,7 @@ describe('Aedes Broker MQTT 5 tests', function () {
         resubscribe: false
       }, options));
       clients.push(client);
-      client.on('error', logError);
+      client.on('error', logClientError(client));
       const topics = [];
       client.on('message', function (topic) { topics.push(topic); });
       const long = nextMessage(client, 'v5/queue/long');
@@ -521,7 +519,7 @@ describe('Aedes Broker MQTT 5 tests', function () {
         resubscribe: false
       }, options));
       clients.push(client);
-      client.on('error', logError);
+      client.on('error', logClientError(client));
       const received = nextMessage(client, 'v5/session');
       const connack = await new Promise(function (resolve) {
         client.once('connect', resolve);
