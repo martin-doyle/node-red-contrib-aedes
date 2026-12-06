@@ -23,6 +23,7 @@ module.exports = function (RED) {
   const tls = require('tls');
   const http = require('http');
   const https = require('https');
+  const { Readable } = require('stream');
   const { WebSocketServer, createWebSocketStream } = require('ws');
 
   let serverUpgradeAdded = false;
@@ -49,6 +50,30 @@ module.exports = function (RED) {
         }
       );
     }
+  }
+
+  /**
+   * Creates a duplex stream for a WebSocket connection that aedes can read.
+   *
+   * aedes reads once per 'readable' event with read() and expects the whole
+   * buffer. Since Node.js 26 (nodejs/node#60441) read() without a size
+   * returns only the first buffered chunk. ws pushes every frame as its own
+   * chunk, so the rest of an MQTT packet stays buffered and the connection
+   * stalls. Requesting the buffered length restores the old behaviour.
+   * Remove once aedes reads until read() returns null.
+   *
+   * @param {Object} websocket - The ws WebSocket instance.
+   * @returns {Object} The duplex stream to pass to broker.handle().
+   */
+  function createAedesWebSocketStream (websocket) {
+    const stream = createWebSocketStream(websocket);
+    stream.read = function (size) {
+      if (size == null && this.readableLength > 0) {
+        size = this.readableLength;
+      }
+      return Readable.prototype.read.call(this, size);
+    };
+    return stream;
   }
 
   function checkWritable (dirPath, node) {
@@ -248,7 +273,7 @@ module.exports = function (RED) {
 
         node._wsPathServer = new WebSocketServer(serverOptions_);
         node._wsPathServer.on('connection', function (websocket, req) {
-          const stream = createWebSocketStream(websocket);
+          const stream = createAedesWebSocketStream(websocket);
           broker.handle(stream, req);
         });
 
@@ -464,7 +489,7 @@ module.exports = function (RED) {
         node._wsHttpServer = httpServer;
         const wss = new WebSocketServer({ server: httpServer });
         wss.on('connection', function (websocket, req) {
-          const stream = createWebSocketStream(websocket);
+          const stream = createAedesWebSocketStream(websocket);
           node._broker.handle(stream, req);
         });
         node._wsServer = wss;
