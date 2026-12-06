@@ -5,7 +5,7 @@ const aedesNode = require('../aedes.js');
 const mqttNode = require('../node_modules/node-red/node_modules/@node-red/nodes/core/network/10-mqtt.js');
 const mqtt = require('mqtt');
 const should = require('should');
-const { logError } = require('./test-utils');
+const { logClientError } = require('./test-utils');
 
 helper.init(require.resolve('node-red'));
 
@@ -14,6 +14,9 @@ describe('Aedes Broker QOS tests', function () {
     helper.startServer(done);
   });
   afterEach(function (done) {
+    // Node-RED's mqtt-broker node waits up to 2000 ms for a clean client.end()
+    // on close; that equals mocha's default hook timeout (Task 10).
+    this.timeout(5000);
     helper.unload().then(function () {
       helper.stopServer(done);
     });
@@ -56,12 +59,12 @@ describe('Aedes Broker QOS tests', function () {
       const n1 = helper.getNode('n1');
       n1._initPromise.then(function () {
         const client1 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client1' });
-        client1.on('error', logError);
+        client1.on('error', logClientError(client1));
         client1.on('connect', function () {
           // console.log('External client1 connected');
         });
         const client2 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client2', clean: false });
-        client2.on('error', logError);
+        client2.on('error', logClientError(client2));
         client2.on('connect', function () {
           // console.log('External client2 connected');
           client2.subscribe('test1883', { qos: 1 }, function (err, granted) {
@@ -121,12 +124,12 @@ describe('Aedes Broker QOS tests', function () {
       const n1 = helper.getNode('n1');
       n1._initPromise.then(function () {
         const client1 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client1' });
-        client1.on('error', logError);
+        client1.on('error', logClientError(client1));
         client1.on('connect', function () {
           // console.log('External client1 connected');
         });
         const client2 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client2', clean: false });
-        client2.on('error', logError);
+        client2.on('error', logClientError(client2));
         client2.on('connect', function () {
           // console.log('External client2 connected');
           client2.subscribe('test1883', { qos: 2 }, function (err, granted) {

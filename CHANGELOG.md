@@ -1,8 +1,13 @@
 # node-red-contrib-aedes Changelog
 
+## Dec 06, 2026, Version 1.4.1
+### Notable changes
+- Fix: broker errors (e.g. persistence failures) no longer crash Node-RED
+- Corrected the file persistence tip and described file persistence in the help text
+
 ## Oct 04, 2026, Version 1.4.0
 ### Notable changes
-- pdate aedes to version 1.2
+- Update aedes to version 1.2
 
 ## Aug 16, 2026, Version 1.3.0
 ### Notable changes

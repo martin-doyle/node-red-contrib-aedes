@@ -10,7 +10,8 @@
     "error": {
       "port-in-use": "Error: Port __port__ is already in use",
       "server-error": "Error creating server on port __port__: __error__",
-      "init-failed": "Failed to initialize Aedes broker: __error__"
+      "init-failed": "Failed to initialize Aedes broker: __error__",
+      "broker-error": "Broker error: __error__"
     },
     "label": {
       "mqtt_port": "MQTT port",
@@ -32,7 +33,7 @@
       "persist_to_file": "Persist state across restarts"
     },
     "tip": {
-      "persist_to_file": "Saves retained messages and subscriptions as a JSON file in the Node-RED userDir. Written on shutdown and every 60 s. QoS 1/2 in-flight messages are not persisted. Disabled automatically if userDir is not writable."
+      "persist_to_file": "Saves retained messages as a JSON file in the Node-RED userDir. Written on shutdown and every 60 s. Subscriptions, sessions and QoS 1/2 in-flight messages are not persisted. Disabled automatically if userDir is not writable."
     },
     "placeholder": {
       "mqtt_port": "Enter MQTT port",

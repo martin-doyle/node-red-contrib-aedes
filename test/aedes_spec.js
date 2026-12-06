@@ -5,7 +5,7 @@ const aedesNode = require('../aedes.js');
 const mqttNode = require('../node_modules/node-red/node_modules/@node-red/nodes/core/network/10-mqtt.js');
 const mqtt = require('mqtt');
 const should = require('should');
-const { logError } = require('./test-utils');
+const { logClientError } = require('./test-utils');
 
 const credentialsOK = { n1: { username: 'test', password: 'test' }, b1: { user: 'test', password: 'test' } };
 const credentialsMissing = { n1: { username: 'test', password: 'test' }, b1: { user: 'test' } };
@@ -17,6 +17,9 @@ describe('Aedes Broker TCP tests', function () {
     helper.startServer(done);
   });
   afterEach(function (done) {
+    // Node-RED's mqtt-broker node waits up to 2000 ms for a clean client.end()
+    // on close; that equals mocha's default hook timeout (Task 10).
+    this.timeout(5000);
     helper.unload().then(function () {
       helper.stopServer(done);
     });
@@ -355,7 +358,7 @@ describe('Aedes Broker TCP tests', function () {
       const n1 = helper.getNode('n1');
       n1._initPromise.then(function () {
         const client = mqtt.connect('mqtt://localhost:1883', { clientId: 'client', resubscribe: false, reconnectPeriod: -1 });
-        client.on('error', logError);
+        client.on('error', logClientError(client));
         client.on('connect', function () {
           // console.log('External client connected');
         });
@@ -409,7 +412,7 @@ describe('Aedes Broker TCP tests', function () {
       const n1 = helper.getNode('n1');
       n1._initPromise.then(function () {
         const client = mqtt.connect('mqtt://localhost:1883', { clientId: 'client', resubscribe: false, reconnectPeriod: -1 });
-        client.on('error', logError);
+        client.on('error', logClientError(client));
         client.on('connect', function () {
           // console.log('External client connected');
         });
@@ -494,6 +497,27 @@ describe('Aedes Broker TCP tests', function () {
           }
         });
       });
+    });
+  });
+
+  it('should report a broker error instead of crashing', function (done) {
+    const flow = [{
+      id: 'n1',
+      type: 'aedes broker',
+      mqtt_port: '1883',
+      name: 'Aedes 1883',
+      wires: [[], []]
+    }];
+    helper.load(aedesNode, flow, function () {
+      const n1 = helper.getNode('n1');
+      n1._initPromise.then(function () {
+        n1.on('call:error', function (call) {
+          should(call.args[0]).equal('aedes-mqtt-broker.error.broker-error');
+          done();
+        });
+        // Without an 'error' listener this emit would throw
+        n1._broker.emit('error', new Error('simulated persistence failure'));
+      }).catch(done);
     });
   });
 

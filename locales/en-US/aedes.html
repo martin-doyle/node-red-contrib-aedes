@@ -45,6 +45,12 @@
     <h4>Persistence</h4>
     <p>By default messages and subscriptions are stored in memory and lost on
     restart. Select <i>MongoDB</i> to persist data across restarts.</p>
+    <p>With in-memory persistence, enable <i>Persist state across restarts</i> to
+    keep retained messages: they are saved as a JSON file
+    (<code>aedes-persist-&lt;node id&gt;.json</code>) in the Node-RED user directory
+    on shutdown and every 60 seconds, and restored on start. Subscriptions,
+    sessions and QoS 1/2 in-flight messages are not saved. If the user directory
+    is not writable, the option is disabled with a warning.</p>
 
     <h4>Security</h4>
     <p>Set a username and password to require client authentication.

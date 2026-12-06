@@ -10,7 +10,8 @@
     "error": {
       "port-in-use": "Fehler: Port __port__ wird bereits verwendet",
       "server-error": "Fehler beim Erstellen des Servers auf Port __port__: __error__",
-      "init-failed": "Aedes Broker konnte nicht initialisiert werden: __error__"
+      "init-failed": "Aedes Broker konnte nicht initialisiert werden: __error__",
+      "broker-error": "Broker-Fehler: __error__"
     },
     "label": {
       "mqtt_port": "MQTT-Port",
@@ -32,7 +33,7 @@
       "persist_to_file": "Zustand über Neustarts hinweg speichern"
     },
     "tip": {
-      "persist_to_file": "Speichert Retained Messages und Subscriptions als JSON-Datei im Node-RED userDir. Wird beim Herunterfahren und alle 60 s geschrieben. QoS 1/2 In-Flight-Nachrichten werden nicht gespeichert. Wird automatisch deaktiviert, wenn userDir nicht beschreibbar ist."
+      "persist_to_file": "Speichert Retained Messages als JSON-Datei im Node-RED userDir. Wird beim Herunterfahren und alle 60 s geschrieben. Subscriptions, Sessions und QoS 1/2 In-Flight-Nachrichten werden nicht gespeichert. Wird automatisch deaktiviert, wenn userDir nicht beschreibbar ist."
     },
     "placeholder": {
       "mqtt_port": "MQTT-Port eingeben",
