@@ -497,6 +497,27 @@ describe('Aedes Broker TCP tests', function () {
     });
   });
 
+  it('should report a broker error instead of crashing', function (done) {
+    const flow = [{
+      id: 'n1',
+      type: 'aedes broker',
+      mqtt_port: '1883',
+      name: 'Aedes 1883',
+      wires: [[], []]
+    }];
+    helper.load(aedesNode, flow, function () {
+      const n1 = helper.getNode('n1');
+      n1._initPromise.then(function () {
+        n1.on('call:error', function (call) {
+          should(call.args[0]).equal('aedes-mqtt-broker.error.broker-error');
+          done();
+        });
+        // Without an 'error' listener this emit would throw
+        n1._broker.emit('error', new Error('simulated persistence failure'));
+      }).catch(done);
+    });
+  });
+
   it('should emit keepaliveTimeout when a client stops responding', function (done) {
     this.timeout(10000);
     const flow = [

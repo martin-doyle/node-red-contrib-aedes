@@ -252,6 +252,19 @@ module.exports = function (RED) {
       });
     });
 
+    // aedes emits 'error' on persistence failures (e.g. MongoDB unreachable).
+    // Without a listener Node.js would throw and crash Node-RED.
+    broker.on('error', function (err) {
+      node.error(
+        RED._('aedes-mqtt-broker.error.broker-error', { error: err.toString() })
+      );
+      node.status({
+        fill: 'red',
+        shape: 'ring',
+        text: 'aedes-mqtt-broker.status.error'
+      });
+    });
+
     // Set up authentication handler BEFORE starting the server
     if (node.credentials && node.username && node.password) {
       broker.authenticate = function (client, username, password, callback) {
