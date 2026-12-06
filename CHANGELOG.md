@@ -3,6 +3,8 @@
 ## Dec 06, 2026, Version 1.4.1
 ### Notable changes
 - Fix: broker errors (e.g. persistence failures) no longer crash Node-RED
+- Fix: WebSocket clients can connect again on Node.js 26
+- CI: test on Node.js 26
 - Corrected the file persistence tip and described file persistence in the help text
 
 ## Oct 04, 2026, Version 1.4.0
