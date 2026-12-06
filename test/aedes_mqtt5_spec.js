@@ -96,6 +96,10 @@ function end (client) {
   });
 }
 
+function delay (ms) {
+  return new Promise(function (resolve) { setTimeout(resolve, ms); });
+}
+
 // Resolve with the next message on `topic`.
 function nextMessage (client, topic) {
   return new Promise(function (resolve) {
@@ -372,6 +376,124 @@ describe('Aedes Broker MQTT 5 tests', function () {
     it('should publish the will after the Will Delay Interval', async function () {
       const elapsed = await willDelay(1);
       should(elapsed).be.aboveOrEqual(900);
+    });
+  });
+
+  describe('message expiry', function () {
+    it('should forward the remaining message expiry interval', async function () {
+      await loadBroker(brokerFlow());
+      const { client: sub } = await open(TCP_URL, { clientId: 'exp-sub' });
+      const { client: pub } = await open(TCP_URL, { clientId: 'exp-pub' });
+      await sub.subscribeAsync('v5/expiry', { qos: 1 });
+      const received = nextMessage(sub, 'v5/expiry');
+      await pub.publishAsync('v5/expiry', 'soon gone', {
+        qos: 1,
+        properties: { messageExpiryInterval: 60 }
+      });
+      const packet = await received;
+      should(packet.properties.messageExpiryInterval).be.within(59, 60);
+    });
+
+    it('should not deliver an expired retained message', async function () {
+      await loadBroker(brokerFlow());
+      const { client: pub } = await open(TCP_URL, { clientId: 'exp-retain-pub' });
+      await pub.publishAsync('v5/expiry/retained', 'expires', {
+        qos: 1,
+        retain: true,
+        properties: { messageExpiryInterval: 1 }
+      });
+      await pub.publishAsync('v5/expiry/kept', 'stays', { qos: 1, retain: true });
+      await delay(2100);
+      const { client: sub } = await open(TCP_URL, { clientId: 'exp-retain-sub' });
+      const topics = [];
+      sub.on('message', function (topic) { topics.push(topic); });
+      const kept = nextMessage(sub, 'v5/expiry/kept');
+      await sub.subscribeAsync('v5/expiry/#', { qos: 1 });
+      await kept;
+      await delay(200);
+      should(topics).eql(['v5/expiry/kept']);
+    });
+
+    it('should drop an expired message from the offline queue', async function () {
+      await loadBroker(brokerFlow());
+      const options = {
+        clientId: 'exp-offline',
+        clean: false,
+        properties: { sessionExpiryInterval: 60 }
+      };
+      const first = await open(TCP_URL, options);
+      await first.client.subscribeAsync('v5/queue/#', { qos: 1 });
+      await end(first.client);
+
+      const { client: pub } = await open(TCP_URL, { clientId: 'exp-offline-pub' });
+      await pub.publishAsync('v5/queue/short', 'expires', {
+        qos: 1,
+        properties: { messageExpiryInterval: 1 }
+      });
+      await pub.publishAsync('v5/queue/long', 'stays', {
+        qos: 1,
+        properties: { messageExpiryInterval: 60 }
+      });
+      await delay(2100);
+
+      const client = mqtt.connect(TCP_URL, Object.assign({
+        protocolVersion: 5,
+        reconnectPeriod: 0,
+        resubscribe: false
+      }, options));
+      clients.push(client);
+      client.on('error', logError);
+      const topics = [];
+      client.on('message', function (topic) { topics.push(topic); });
+      const long = nextMessage(client, 'v5/queue/long');
+      const packet = await long;
+      await delay(200);
+      should(topics).eql(['v5/queue/long']);
+      should(packet.properties.messageExpiryInterval).be.within(55, 58);
+    });
+  });
+
+  // The following tests pin down what aedes 2.0.0-beta.1 does NOT offer, so
+  // a later beta or a new node option that changes it is noticed (Task 4).
+  describe('not supported in aedes 2.0.0-beta.1', function () {
+    it('should not offer inbound topic aliases (topicAliasMaximum 0)', async function () {
+      await loadBroker(brokerFlow());
+      const { connack } = await open(TCP_URL, { clientId: 'alias-in' });
+      should(connack.properties || {}).not.have.property('topicAliasMaximum');
+    });
+
+    it('should not use outbound topic aliases', async function () {
+      await loadBroker(brokerFlow());
+      const { client: sub } = await open(TCP_URL, {
+        clientId: 'alias-out-sub',
+        properties: { topicAliasMaximum: 10 }
+      });
+      const { client: pub } = await open(TCP_URL, { clientId: 'alias-out-pub' });
+      await sub.subscribeAsync('v5/alias', { qos: 1 });
+      const aliases = [];
+      sub.on('packetreceive', function (packet) {
+        if (packet.cmd === 'publish') {
+          aliases.push(packet.properties && packet.properties.topicAlias);
+        }
+      });
+      const second = new Promise(function (resolve) {
+        let count = 0;
+        sub.on('message', function () { if (++count === 2) resolve(); });
+      });
+      await pub.publishAsync('v5/alias', '1', { qos: 1 });
+      await pub.publishAsync('v5/alias', '2', { qos: 1 });
+      await second;
+      should(aliases.filter(Boolean)).be.empty();
+    });
+
+    it('should reject shared subscriptions with reason code 0x9E', async function () {
+      await loadBroker(brokerFlow());
+      const { client, connack } = await open(TCP_URL, { clientId: 'shared' });
+      should(connack.properties.sharedSubscriptionAvailable).be.false();
+      const err = await client.subscribeAsync('$share/group/v5/shared', { qos: 1 })
+        .then(function () { return null; }, function (e) { return e; });
+      should(err).not.be.null();
+      should(err.packet.granted).eql([0x9e]); // Shared Subscriptions not supported
     });
   });
 
