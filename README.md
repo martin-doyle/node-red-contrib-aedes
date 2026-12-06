@@ -45,18 +45,19 @@ For more information see [Aedes](https://github.com/moscajs/aedes/blob/master/RE
 > `npm audit` does not warn about it.
 
 This version accepts MQTT 3.1, 3.1.1 and 5.0 clients over TCP, TLS and
-WebSocket. It is meant for users who need MQTT 5 now, e.g. for Home Assistant
-or evcc ([issue #97](https://github.com/martin-doyle/node-red-contrib-aedes/issues/97)).
+WebSocket and requires **Node.js 22.19 or later**. It is meant for users who
+need MQTT 5 now, e.g. for Home Assistant or evcc
+([issue #97](https://github.com/martin-doyle/node-red-contrib-aedes/issues/97)).
 
 ### Install
 From your Node-RED user directory (by default `$HOME/.node-red`), then restart Node-RED:
 ```sh
-npm install github:martin-doyle/node-red-contrib-aedes#v1.5.0-beta.0
+npm install github:martin-doyle/node-red-contrib-aedes#v2.0.0-beta.0
 ```
 Installing from GitHub needs `git` on the target system. Alternatively, download
 the tarball attached to the
-[GitHub release](https://github.com/martin-doyle/node-red-contrib-aedes/releases/tag/v1.5.0-beta.0)
-and install it with `npm install ./node-red-contrib-aedes-1.5.0-beta.0.tgz`.
+[GitHub release](https://github.com/martin-doyle/node-red-contrib-aedes/releases/tag/v2.0.0-beta.0)
+and install it with `npm install ./node-red-contrib-aedes-2.0.0-beta.0.tgz`.
 
 Back to the stable version:
 ```sh
@@ -106,14 +107,14 @@ You can also bind the WebSocket to the root `"/"` path and having `wss://yourser
  
 ## Version Compatibility
 
-The current version is based on **Aedes version 1.2**. Aedes 1.x introduced several breaking changes compared to Aedes 0.51. If your environment requires Aedes version 0.51, you can switch to version 0.15.x of this package.
+Version 1.x is based on **Aedes version 1.2**; the MQTT 5 pre-release 2.0.0-beta is based on aedes 2.0.0-beta.1 (see above). Aedes 1.x introduced several breaking changes compared to Aedes 0.51. If your environment requires Aedes version 0.51, you can switch to version 0.15.x of this package.
 
 To install the compatible version using the `version-15` dist-tag:
 ```sh
 npm install node-red-contrib-aedes@version-15
 ```
 
-The current version and version 0.15.x require **Node.js >= 20** and **Node-RED >= 3.0**.
+Version 1.x and version 0.15.x require **Node.js >= 20** and **Node-RED >= 3.0**. The MQTT 5 pre-release 2.0.0-beta requires **Node.js >= 22.19**.
 
 If you are running an older Node.js version (e.g. on locked-down or legacy hardware), please use version **0.11.x** of this package.
 
