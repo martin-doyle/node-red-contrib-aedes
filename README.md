@@ -52,10 +52,11 @@ need MQTT 5 now, e.g. for Home Assistant or evcc
 ### Install
 From your Node-RED user directory (by default `$HOME/.node-red`), then restart Node-RED:
 ```sh
-npm install github:martin-doyle/node-red-contrib-aedes#v2.0.0-beta.0
+npm install --allow-git=root github:martin-doyle/node-red-contrib-aedes#v2.0.0-beta.0
 ```
-Installing from GitHub needs `git` on the target system. Alternatively, download
-the tarball attached to the
+npm 12 and later only install from GitHub with `--allow-git=root`; older npm
+versions ignore the option. Installing from GitHub needs `git` on the target
+system. Alternatively, download the tarball attached to the
 [GitHub release](https://github.com/martin-doyle/node-red-contrib-aedes/releases/tag/v2.0.0-beta.0)
 and install it with `npm install ./node-red-contrib-aedes-2.0.0-beta.0.tgz`.
 
