@@ -17,6 +17,9 @@ describe('Aedes Broker TCP tests', function () {
     helper.startServer(done);
   });
   afterEach(function (done) {
+    // Node-RED's mqtt-broker node waits up to 2000 ms for a clean client.end()
+    // on close; that equals mocha's default hook timeout (Task 10).
+    this.timeout(5000);
     helper.unload().then(function () {
       helper.stopServer(done);
     });
