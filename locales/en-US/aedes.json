@@ -10,7 +10,8 @@
     "error": {
       "port-in-use": "Error: Port __port__ is already in use",
       "server-error": "Error creating server on port __port__: __error__",
-      "init-failed": "Failed to initialize Aedes broker: __error__"
+      "init-failed": "Failed to initialize Aedes broker: __error__",
+      "broker-error": "Broker error: __error__"
     },
     "label": {
       "mqtt_port": "MQTT port",
