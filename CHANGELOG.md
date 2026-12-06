@@ -1,5 +1,14 @@
 # node-red-contrib-aedes Changelog
 
+## Dec 06, 2026, Version 1.5.0-beta.0 (pre-release, GitHub only)
+### Notable changes
+- MQTT 5 support (beta): update aedes to version 2.0.0-beta.1
+- File snapshot keeps the message expiry of MQTT 5 retained messages and
+  drops expired ones
+- Not published to npm. aedes 2.0.0-beta.1 lacks the security fixes of
+  aedes 1.1.3 and 1.2.0 (GHSA-52qw-whmv-87c5, GHSA-5jvp-3p2v-5qgf,
+  GHSA-p8r9-qf8w-p73r): do not expose it to untrusted networks
+
 ## Oct 04, 2026, Version 1.4.0
 ### Notable changes
 - Update aedes to version 1.2

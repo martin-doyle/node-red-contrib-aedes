@@ -35,6 +35,68 @@ Just put this node on Node-RED and hit the deploy button. The MQTT Broker will r
 
 For more information see [Aedes](https://github.com/moscajs/aedes/blob/master/README.md#features).
 
+## MQTT 5 (beta)
+> [!WARNING]
+> This is a **pre-release** for testing, available on GitHub only, not on npm.
+> It uses **aedes 2.0.0-beta.1**, which does not contain the security fixes of
+> aedes 1.1.3 and 1.2.0. In particular GHSA-52qw-whmv-87c5 (unauthenticated
+> remote denial of service) is not fixed, nor are GHSA-5jvp-3p2v-5qgf and
+> GHSA-p8r9-qf8w-p73r. **Do not expose this broker to untrusted networks.**
+> `npm audit` does not warn about it.
+
+This version accepts MQTT 3.1, 3.1.1 and 5.0 clients over TCP, TLS and
+WebSocket. It is meant for users who need MQTT 5 now, e.g. for Home Assistant
+or evcc ([issue #97](https://github.com/martin-doyle/node-red-contrib-aedes/issues/97)).
+
+### Install
+From your Node-RED user directory (by default `$HOME/.node-red`), then restart Node-RED:
+```sh
+npm install github:martin-doyle/node-red-contrib-aedes#v1.5.0-beta.0
+```
+Installing from GitHub needs `git` on the target system. Alternatively, download
+the tarball attached to the
+[GitHub release](https://github.com/martin-doyle/node-red-contrib-aedes/releases/tag/v1.5.0-beta.0)
+and install it with `npm install ./node-red-contrib-aedes-1.5.0-beta.0.tgz`.
+
+Back to the stable version:
+```sh
+npm install node-red-contrib-aedes@latest
+```
+
+### Supported (tested)
+- Connect over TCP, TLS and WebSocket; authentication (wrong credentials:
+  reason code `0x87` Not authorized)
+- Publish / subscribe with QoS 0, 1, 2 and user properties
+- Retained messages with properties (in memory)
+- Request / response (`responseTopic`, `correlationData`)
+- Mixed MQTT 3.1.1 and 5.0 clients
+- Last will, with and without Will Delay Interval
+- Session expiry
+- Message expiry (live, offline queue, retained)
+
+### Not supported
+- Shared subscriptions (`$share/...`): rejected with reason code `0x9E`
+- Topic aliases
+
+### Known limitations
+- File persistence keeps only the message expiry of retained messages; other
+  MQTT 5 properties (content type, user properties, response topic,
+  correlation data) are lost on restart.
+- MongoDB persistence is untested with MQTT 5. The MQTT 5 subscription
+  identifier is not stored by `aedes-persistence-mongodb` and is lost when a
+  persistent session reconnects.
+- Inherited from aedes 2.0.0-beta.1: Reason String not sent on all
+  acknowledgements ([aedes #823](https://github.com/moscajs/aedes/issues/823)),
+  message expiry is held in memory only and not stored by the persistence
+  packages ([aedes #839](https://github.com/moscajs/aedes/issues/839)), not
+  cluster-safe ([aedes #841](https://github.com/moscajs/aedes/issues/841)).
+- MQTT 3.1 / 3.1.1 clients that connect with an empty client id and
+  `clean: false` are now rejected (return code 2), as the specification
+  requires. Clients based on MQTT.js cannot send such a request anyway.
+
+Please report problems and results in
+[issue #97](https://github.com/martin-doyle/node-red-contrib-aedes/issues/97).
+
 ## Server without public IP or behind firewall
 If your server is behind a firewall or you cannot open any ports other than the standard http/https ports, the MQTT broker node can be accessible by public clients through a WebSocket path.
 

@@ -31,6 +31,14 @@
     including the built-in MQTT-in and MQTT-out nodes, can connect to it on the
     configured port (default <code>1883</code>).</p>
 
+    <h4>MQTT protocol versions (beta)</h4>
+    <p>This pre-release is based on aedes 2.0.0-beta.1 and accepts MQTT 3.1,
+    3.1.1 and 5.0 clients. Shared subscriptions (<code>$share/...</code>) and
+    topic aliases are not supported. With file persistence, the message expiry
+    of retained messages is kept; other MQTT 5 properties are lost on restart.</p>
+    <p><strong>Do not expose this pre-release to untrusted networks:</strong>
+    aedes 2.0.0-beta.1 has a known denial-of-service vulnerability.</p>
+
     <h4>Connection</h4>
     <p>Configure the MQTT TCP port and optional WebSocket access. WebSocket
     connections can be exposed in two ways:</p>
