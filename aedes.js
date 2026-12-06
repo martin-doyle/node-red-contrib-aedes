@@ -109,13 +109,25 @@ module.exports = function (RED) {
         for (let i = 0; i < topics.length; i++) {
           const packet = data.retained[topics[i]];
           if (!packet.topic) continue;
-          await broker.persistence.storeRetained({
+          const restored = {
             topic: packet.topic,
             payload: Buffer.from(packet.payload || '', 'base64'),
             qos: packet.qos || 0,
             retain: true,
             cmd: 'publish'
-          });
+          };
+          // MQTT 5 Message Expiry: messageExpiry is the absolute expiry time
+          // (ms since epoch) set by aedes. Time while Node-RED was down counts.
+          if (typeof packet.messageExpiry === 'number') {
+            const remainingMs = packet.messageExpiry - Date.now();
+            if (remainingMs <= 0) {
+              node.debug('aedes: snapshot - skipping expired retained message: ' + packet.topic);
+              continue;
+            }
+            restored.messageExpiry = packet.messageExpiry;
+            restored.properties = { messageExpiryInterval: Math.ceil(remainingMs / 1000) };
+          }
+          await broker.persistence.storeRetained(restored);
         }
       } catch (err) {
         node.warn('aedes: failed to restore retained messages from snapshot: ' + err.message);
@@ -135,6 +147,12 @@ module.exports = function (RED) {
       for await (const packet of stream) {
         node.debug('aedes: snapshot - processing retained message: ' + packet.topic);
         if (!packet.payload || packet.payload.length === 0) continue;
+        // aedes 2.x expires retained messages lazily (on the next matching
+        // subscribe), so expired ones can still be in the store: skip them.
+        if (typeof packet.messageExpiry === 'number' && packet.messageExpiry <= Date.now()) {
+          node.debug('aedes: snapshot - skipping expired retained message: ' + packet.topic);
+          continue;
+        }
         retained[packet.topic] = {
           topic: packet.topic,
           payload: Buffer.from(packet.payload).toString('base64'),
@@ -142,6 +160,9 @@ module.exports = function (RED) {
           retain: true,
           cmd: 'publish'
         };
+        if (typeof packet.messageExpiry === 'number') {
+          retained[packet.topic].messageExpiry = packet.messageExpiry;
+        }
       }
 
       // 2. Atomic write: temp file + rename

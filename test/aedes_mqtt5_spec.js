@@ -1,7 +1,7 @@
 /* eslint-env mocha */
 /* eslint no-console: ["error", { allow: ["warn", "error"] }] */
 /**
- * MQTT 5 tests against aedes 2.x (see docs/MQTT5-BETA-PLAN.md, Task 4).
+ * MQTT 5 tests against aedes 2.x (see docs/MQTT5-BETA-PLAN.md, Tasks 4 and 5).
  * Clients use mqtt@5 with protocolVersion 5 unless a test needs 3.1.1.
  */
 const helper = require('node-red-node-test-helper');
@@ -11,6 +11,7 @@ const should = require('should');
 const fs = require('fs');
 const path = require('path');
 const net = require('net');
+const os = require('os');
 const { logClientError } = require('./test-utils');
 
 helper.init(require.resolve('node-red'));
@@ -528,5 +529,111 @@ describe('Aedes Broker MQTT 5 tests', function () {
       const packet = await received;
       should(packet.payload.toString()).equal('while offline');
     });
+  });
+});
+
+// Task 5: the file snapshot must honour MQTT 5 Message Expiry. aedes 2.x
+// expires retained messages lazily, so expired ones can still be in the store.
+describe('Aedes Broker MQTT 5 file persistence', function () {
+  this.timeout(10000);
+  let tmpDir;
+  let clients;
+
+  beforeEach(function (done) {
+    clients = [];
+    tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aedes-mqtt5-test-'));
+    helper.init(require.resolve('node-red'), { userDir: tmpDir });
+    helper.startServer(done);
+  });
+  afterEach(async function () {
+    await Promise.all(clients.map(end));
+    await helper.unload();
+    await new Promise(function (resolve) { helper.stopServer(resolve); });
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  });
+
+  async function open (options) {
+    const result = await connect(TCP_URL, options);
+    clients.push(result.client);
+    return result;
+  }
+
+  function snapshotPath () {
+    return path.join(tmpDir, 'aedes-persist-n1.json');
+  }
+
+  // Stop the broker (writes the final snapshot) and return the snapshot.
+  async function unloadAndReadSnapshot () {
+    await Promise.all(clients.map(end));
+    clients = [];
+    await helper.unload();
+    return JSON.parse(fs.readFileSync(snapshotPath(), 'utf8'));
+  }
+
+  it('should save messageExpiry of a retained message', async function () {
+    await loadBroker(brokerFlow({ persist_to_file: true }));
+    const { client: pub } = await open({ clientId: 'persist-pub' });
+    const before = Date.now();
+    await pub.publishAsync('v5/persist/expiring', 'expires later', {
+      qos: 1,
+      retain: true,
+      properties: { messageExpiryInterval: 60 }
+    });
+    await pub.publishAsync('v5/persist/plain', 'no expiry', { qos: 1, retain: true });
+    const snapshot = await unloadAndReadSnapshot();
+    const expiring = snapshot.retained['v5/persist/expiring'];
+    should(expiring.messageExpiry).be.within(before + 59000, Date.now() + 60000);
+    should(snapshot.retained['v5/persist/plain']).not.have.property('messageExpiry');
+  });
+
+  it('should not save an expired retained message', async function () {
+    await loadBroker(brokerFlow({ persist_to_file: true }));
+    const { client: pub } = await open({ clientId: 'persist-pub' });
+    await pub.publishAsync('v5/persist/expired', 'expires soon', {
+      qos: 1,
+      retain: true,
+      properties: { messageExpiryInterval: 1 }
+    });
+    await pub.publishAsync('v5/persist/plain', 'no expiry', { qos: 1, retain: true });
+    await delay(1100); // expired, but nobody subscribed: still in the store
+    const snapshot = await unloadAndReadSnapshot();
+    should(snapshot.retained).not.have.property('v5/persist/expired');
+    should(snapshot.retained).have.property('v5/persist/plain');
+  });
+
+  it('should restore messageExpiry and skip expired messages', async function () {
+    const now = Date.now();
+    function entry (topic, text, messageExpiry) {
+      const e = {
+        topic,
+        payload: Buffer.from(text).toString('base64'),
+        qos: 1,
+        retain: true,
+        cmd: 'publish'
+      };
+      if (messageExpiry !== undefined) e.messageExpiry = messageExpiry;
+      return e;
+    }
+    fs.writeFileSync(snapshotPath(), JSON.stringify({
+      retained: {
+        'v5/restore/expired': entry('v5/restore/expired', 'gone', now - 1000),
+        'v5/restore/valid': entry('v5/restore/valid', 'valid', now + 60000),
+        'v5/restore/legacy': entry('v5/restore/legacy', 'legacy') // old format
+      }
+    }), 'utf8');
+
+    await loadBroker(brokerFlow({ persist_to_file: true }));
+    const { client: sub } = await open({ clientId: 'restore-sub' });
+    const packets = {};
+    sub.on('message', function (topic, payload, packet) { packets[topic] = packet; });
+    const valid = nextMessage(sub, 'v5/restore/valid');
+    const legacy = nextMessage(sub, 'v5/restore/legacy');
+    await sub.subscribeAsync('v5/restore/#', { qos: 1 });
+    await Promise.all([valid, legacy]);
+    await delay(200);
+
+    should(Object.keys(packets).sort()).eql(['v5/restore/legacy', 'v5/restore/valid']);
+    should(packets['v5/restore/valid'].properties.messageExpiryInterval).be.within(59, 60);
+    should((packets['v5/restore/legacy'].properties || {}).messageExpiryInterval).be.undefined();
   });
 });
