@@ -5,7 +5,7 @@ const aedesNode = require('../aedes.js');
 const mqttNode = require('../node_modules/node-red/node_modules/@node-red/nodes/core/network/10-mqtt.js');
 const mqtt = require('mqtt');
 const should = require('should');
-const { logError } = require('./test-utils');
+const { logClientError } = require('./test-utils');
 
 helper.init(require.resolve('node-red'));
 
@@ -57,8 +57,8 @@ describe('Aedes Broker retain tests', function () {
       n1._initPromise.then(function () {
         const client1 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client1' });
         const client2 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client2' });
-        client1.on('error', logError);
-        client2.on('error', logError);
+        client1.on('error', logClientError(client1));
+        client2.on('error', logClientError(client2));
         client1.on('connect', function () {
           // console.log('External client1 connected');
           client1.publish('test1883', 'test', { retain: true }, function () {
@@ -120,8 +120,8 @@ describe('Aedes Broker retain tests', function () {
       n1._initPromise.then(function () {
         const client1 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client1' });
         const client2 = mqtt.connect('mqtt://localhost:1883', { clientId: 'client2' });
-        client1.on('error', logError);
-        client2.on('error', logError);
+        client1.on('error', logClientError(client1));
+        client2.on('error', logClientError(client2));
         client2.on('connect', function () {
           // console.log('External client2 connected');
         });
