@@ -46,6 +46,13 @@
     <p>Standardmäßig werden Nachrichten und Abonnements im Speicher gehalten und gehen
     bei einem Neustart verloren. Wählen Sie <i>MongoDB</i> um Daten über Neustarts
     hinweg zu persistieren.</p>
+    <p>Bei Persistenz im Speicher können Sie mit <i>Zustand über Neustarts hinweg
+    speichern</i> die Retained Messages erhalten: Sie werden beim Herunterfahren und
+    alle 60 Sekunden als JSON-Datei (<code>aedes-persist-&lt;Node-ID&gt;.json</code>)
+    im Node-RED-Benutzerverzeichnis gespeichert und beim Start wiederhergestellt.
+    Abonnements, Sessions und QoS 1/2 In-Flight-Nachrichten werden nicht gespeichert.
+    Ist das Benutzerverzeichnis nicht beschreibbar, wird die Option mit einer Warnung
+    deaktiviert.</p>
 
     <h4>Sicherheit</h4>
     <p>Legen Sie einen Benutzernamen und ein Passwort fest, um eine Client-Authentifizierung
