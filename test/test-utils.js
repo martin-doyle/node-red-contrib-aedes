@@ -14,4 +14,20 @@ function logError (err) {
   }
 }
 
-module.exports = { logError };
+/**
+ * Returns an 'error' listener for an mqtt.js client that logs like logError,
+ * except while the client is disconnecting on purpose (client.end()).
+ *
+ * aedes answers DISCONNECT with conn.destroy(). Over TLS the client is still
+ * running its close handshake at that moment and may get a TCP reset
+ * (ECONNRESET). That error is part of our own, intended shutdown and says
+ * nothing about the broker, so it is not logged.
+ */
+function logClientError (client) {
+  return function (err) {
+    if (client.disconnecting) return;
+    logError(err);
+  };
+}
+
+module.exports = { logError, logClientError };

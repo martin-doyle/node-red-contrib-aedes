@@ -4,7 +4,7 @@ const helper = require('node-red-node-test-helper');
 const aedesNode = require('../aedes.js');
 const mqtt = require('mqtt');
 const should = require('should');
-const { logError } = require('./test-utils');
+const { logError, logClientError } = require('./test-utils');
 
 helper.init(require.resolve('node-red'));
 
@@ -64,7 +64,7 @@ describe('Aedes Broker Last Will tests', function () {
           clientId: 'client1',
           will: { topic: 'testLastWill', payload: 'last will' }
         });
-        client1.on('error', logError);
+        client1.on('error', logClientError(client1));
         client1.on('connect', function () {
           // console.log('External client1 connected');
         });
