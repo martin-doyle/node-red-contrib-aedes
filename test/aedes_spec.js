@@ -608,6 +608,48 @@ describe('Aedes Broker TCP tests', function () {
     });
   });
 
+  it('should refuse topic filters past maxSubscriptions (1000 per client)', function (done) {
+    this.timeout(10000);
+    const flow = [{
+      id: 'n1',
+      type: 'aedes broker',
+      mqtt_port: '1883',
+      name: 'Aedes 1883',
+      wires: [[], []]
+    }];
+    helper.load(aedesNode, flow, function () {
+      const n1 = helper.getNode('n1');
+      n1._initPromise.then(function () {
+        const client = mqtt.connect('mqtt://localhost:1883', { clientId: 'subscriber', resubscribe: false, reconnectPeriod: -1 });
+        client.on('error', logClientError(client));
+        client.on('connect', function () {
+          const topics = {};
+          for (let i = 0; i < 1001; i++) {
+            topics['test/' + i] = { qos: 0 };
+          }
+          // mqtt.js reports a refused filter (SUBACK 0x80) as an error that
+          // carries the SUBACK packet
+          client.subscribe(topics, function (err) {
+            client.end(function () {
+              try {
+                should.exist(err);
+                const granted = err.packet.granted;
+                granted.should.have.length(1001);
+                granted.slice(0, 1000).forEach(function (g) {
+                  should(g).equal(0);
+                });
+                should(granted[1000]).equal(128);
+                done();
+              } catch (e) {
+                done(e);
+              }
+            });
+          });
+        });
+      });
+    });
+  });
+
   it('should handle close during initialization', function (done) {
     this.timeout(10000);
     const flow = [{

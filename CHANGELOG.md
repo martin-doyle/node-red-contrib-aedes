@@ -1,5 +1,12 @@
 # node-red-contrib-aedes Changelog
 
+## Dec 10, 2026, Version 1.4.2
+### Notable changes
+- Update aedes to version 1.3 (security fixes GHSA-7rcr-g932-x8pv, GHSA-mc7q-4fqm-xcc7, GHSA-c2x5-2w4r-hm72)
+- Limit each client to 1000 distinct topic filters; filters beyond the limit are refused (SUBACK return code 128)
+- Version 0.15.x is deprecated: please upgrade to 1.x (same requirements)
+- Version 0.11.x is kept for older Node.js versions without further fixes: use it only in trusted networks
+
 ## Dec 06, 2026, Version 2.0.0-beta.0 (pre-release, GitHub only)
 ### Notable changes
 - Breaking: requires Node.js 22.19 or later

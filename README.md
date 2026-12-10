@@ -32,6 +32,7 @@ Just put this node on Node-RED and hit the deploy button. The MQTT Broker will r
 - SSL / TLS
 - Message Persistence (In-memory or MongoDB)
 - File-based snapshot persistence
+- Limit of 1000 distinct topic filters per client: filters beyond the limit are refused (SUBACK return code 128)
 
 For more information see [Aedes](https://github.com/moscajs/aedes/blob/master/README.md#features).
 
@@ -108,16 +109,14 @@ You can also bind the WebSocket to the root `"/"` path and having `wss://yourser
  
 ## Version Compatibility
 
-Version 1.x is based on **Aedes version 1.2**; the MQTT 5 pre-release 2.0.0-beta is based on aedes 2.0.0-beta.1 (see above). Aedes 1.x introduced several breaking changes compared to Aedes 0.51. If your environment requires Aedes version 0.51, you can switch to version 0.15.x of this package.
+Version 1.x is based on **Aedes version 1.3** and requires **Node.js >= 20** and **Node-RED >= 3.0**. The MQTT 5 pre-release 2.0.0-beta is based on aedes 2.0.0-beta.1 (see above) and requires **Node.js >= 22.19**.
 
-To install the compatible version using the `version-15` dist-tag:
+**Version 0.15.x is deprecated.** It was based on Aedes 0.51 and is no longer maintained. It has the same requirements as the current version (Node.js >= 20, Node-RED >= 3.0), so please upgrade to the latest 1.x release:
 ```sh
-npm install node-red-contrib-aedes@version-15
+npm install node-red-contrib-aedes@latest
 ```
 
-Version 1.x and version 0.15.x require **Node.js >= 20** and **Node-RED >= 3.0**. The MQTT 5 pre-release 2.0.0-beta requires **Node.js >= 22.19**.
-
-If you are running an older Node.js version (e.g. on locked-down or legacy hardware), please use version **0.11.x** of this package.
+If you are running an older Node.js version (e.g. on locked-down or legacy hardware), you can use version **0.11.x** of this package. It is kept for these systems but no longer receives fixes: it is based on Aedes 0.49, which has known security vulnerabilities that are fixed only in newer Aedes versions. **Use version 0.11.x only in trusted networks** and do not expose the broker to the internet or to untrusted clients.
 
 To install the compatible version using the `version-11` dist-tag:
 ```sh
