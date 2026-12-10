@@ -3,7 +3,7 @@
   "version": "1.4.1",
   "description": "Node Red MQTT broker node based on aedes.js",
   "dependencies": {
-    "aedes": "^1.2.0",
+    "aedes": "^1.3.0",
     "aedes-persistence-mongodb": "^9.5.0",
     "ws": "^8.22.0"
   },

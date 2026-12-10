@@ -56,6 +56,9 @@
     <p>Set a username and password to require client authentication.
     Leave both fields blank to allow anonymous connections.
     Only a single set of credentials is supported.</p>
+    <p>Each client can subscribe to at most 1000 distinct topic filters. Filters
+    beyond this limit are refused (SUBACK return code 128); the client's
+    existing subscriptions keep working.</p>
 
     <h4>Event Topics</h4>
     <p>The first output emits the following events:</p>
