@@ -1,5 +1,14 @@
 # node-red-contrib-aedes Changelog
 
+## Dec 10, 2026, Version 2.0.0-beta.1 (beta, npm tag `beta`)
+### Notable changes
+- Breaking: requires Node.js 22.19 or later
+- MQTT 5 support (beta): update aedes to version 2.1, which contains all
+  known security fixes (2.0.0-beta.0 used the deprecated aedes 2.0.0-beta.1)
+- Includes the changes of version 1.4.2; the limit of 1000 topic filters per
+  client answers MQTT 5 clients with reason code 0x97
+- Published on npm under the `beta` tag: `npm install node-red-contrib-aedes@beta`
+
 ## Dec 10, 2026, Version 1.4.2
 ### Notable changes
 - Update aedes to version 1.3 (security fixes GHSA-7rcr-g932-x8pv, GHSA-mc7q-4fqm-xcc7, GHSA-c2x5-2w4r-hm72)

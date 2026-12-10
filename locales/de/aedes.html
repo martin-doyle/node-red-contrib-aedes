@@ -32,13 +32,13 @@
     konfigurierten Port (Standard <code>1883</code>) verbinden.</p>
 
     <h4>MQTT-Protokollversionen (Beta)</h4>
-    <p>Diese Vorabversion basiert auf aedes 2.0.0-beta.1 und akzeptiert Clients mit
-    MQTT 3.1, 3.1.1 und 5.0. Shared Subscriptions (<code>$share/...</code>) und
-    Topic Aliases werden nicht unterstützt. Mit Datei-Persistenz bleibt das
+    <p>Diese Beta basiert auf aedes 2.1 und akzeptiert Clients mit MQTT 3.1,
+    3.1.1 und 5.0. Die MQTT-5-Unterstützung ist unvollständig: Shared
+    Subscriptions (<code>$share/...</code>), Topic Aliases und erweiterte
+    Authentifizierung werden nicht unterstützt. Die Timer für Session Expiry und
+    Will Delay überstehen keinen Neustart. Mit Datei-Persistenz bleibt das
     Ablaufdatum (Message Expiry) von Retained Messages erhalten; andere
     MQTT-5-Properties gehen beim Neustart verloren.</p>
-    <p><strong>Setzen Sie diese Vorabversion nicht in nicht vertrauenswürdigen
-    Netzen ein:</strong> aedes 2.0.0-beta.1 hat eine bekannte Denial-of-Service-Schwachstelle.</p>
 
     <h4>Verbindung</h4>
     <p>Konfigurieren Sie den MQTT-TCP-Port und den optionalen WebSocket-Zugang. WebSocket-Verbindungen
@@ -68,7 +68,7 @@
     zu erzwingen. Lassen Sie beide Felder leer, um anonyme Verbindungen zu erlauben.
     Es wird nur ein einzelnes Zugangsdatenpaar unterstützt.</p>
     <p>Jeder Client kann höchstens 1000 verschiedene Topic-Filter abonnieren.
-    Weitere Filter werden abgelehnt (SUBACK-Rückgabecode 128); die bestehenden
+    Weitere Filter werden abgelehnt (SUBACK-Rückgabecode 128, MQTT 5: 0x97); die bestehenden
     Abonnements des Clients bleiben erhalten.</p>
 
     <h4>Ereignis-Topics</h4>

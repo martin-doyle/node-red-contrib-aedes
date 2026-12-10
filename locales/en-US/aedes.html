@@ -32,12 +32,12 @@
     configured port (default <code>1883</code>).</p>
 
     <h4>MQTT protocol versions (beta)</h4>
-    <p>This pre-release is based on aedes 2.0.0-beta.1 and accepts MQTT 3.1,
-    3.1.1 and 5.0 clients. Shared subscriptions (<code>$share/...</code>) and
-    topic aliases are not supported. With file persistence, the message expiry
-    of retained messages is kept; other MQTT 5 properties are lost on restart.</p>
-    <p><strong>Do not expose this pre-release to untrusted networks:</strong>
-    aedes 2.0.0-beta.1 has a known denial-of-service vulnerability.</p>
+    <p>This beta is based on aedes 2.1 and accepts MQTT 3.1, 3.1.1 and 5.0
+    clients. MQTT 5 support is partial: shared subscriptions
+    (<code>$share/...</code>), topic aliases and enhanced authentication are
+    not supported. Session expiry and will delay timers do not survive a
+    restart. With file persistence, the message expiry of retained messages is
+    kept; other MQTT 5 properties are lost on restart.</p>
 
     <h4>Connection</h4>
     <p>Configure the MQTT TCP port and optional WebSocket access. WebSocket
@@ -65,7 +65,7 @@
     Leave both fields blank to allow anonymous connections.
     Only a single set of credentials is supported.</p>
     <p>Each client can subscribe to at most 1000 distinct topic filters. Filters
-    beyond this limit are refused (SUBACK return code 128); the client's
+    beyond this limit are refused (SUBACK return code 128, MQTT 5: 0x97); the client's
     existing subscriptions keep working.</p>
 
     <h4>Event Topics</h4>

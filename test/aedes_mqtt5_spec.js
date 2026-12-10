@@ -494,6 +494,22 @@ describe('Aedes Broker MQTT 5 tests', function () {
       should(err).not.be.null();
       should(err.packet.granted).eql([0x9e]); // Shared Subscriptions not supported
     });
+
+    it('should refuse topic filters past maxSubscriptions with reason code 0x97', async function () {
+      await loadBroker(brokerFlow());
+      const { client } = await open(TCP_URL, { clientId: 'v5-max-subs' });
+      const topics = {};
+      for (let i = 0; i < 1001; i++) {
+        topics['v5/max/' + i] = { qos: 0 };
+      }
+      const err = await client.subscribeAsync(topics)
+        .then(function () { return null; }, function (e) { return e; });
+      should(err).not.be.null();
+      const granted = err.packet.granted;
+      should(granted).have.length(1001);
+      should(granted.slice(0, 1000).every(function (g) { return g === 0; })).be.true();
+      should(granted[1000]).equal(0x97); // Quota exceeded
+    });
   });
 
   describe('session expiry', function () {
