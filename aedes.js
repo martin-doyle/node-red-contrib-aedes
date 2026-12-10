@@ -584,7 +584,9 @@ module.exports = function (RED) {
 
     const node = this;
 
-    const aedesSettings = {};
+    // Cap on distinct topic filters per client (GHSA-7rcr-g932-x8pv).
+    // aedes defaults to 0 (unlimited); filters past the cap get SUBACK 0x80.
+    const aedesSettings = { maxSubscriptions: 1000 };
     const serverOptions = {};
 
     if (config.persistence_bind === 'mongodb' && config.dburl) {
