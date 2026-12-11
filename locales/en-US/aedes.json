@@ -30,10 +30,15 @@
       "persistence_mongodb": "MongoDB",
       "persistence_level": "LevelDB",
       "dburl": "DB Url",
-      "persist_to_file": "Persist state across restarts"
+      "persist_to_file": "Persist state across restarts",
+      "max_subscriptions": "Max subscriptions per client",
+      "max_packet_size": "Max packet size (bytes)",
+      "connect_timeout": "Connect timeout (s)",
+      "drain_timeout": "Drain timeout (s)"
     },
     "tip": {
-      "persist_to_file": "Saves retained messages as a JSON file in the Node-RED userDir. Written on shutdown and every 60 s. Subscriptions, sessions and QoS 1/2 in-flight messages are not persisted. Disabled automatically if userDir is not writable."
+      "persist_to_file": "Saves retained messages as a JSON file in the Node-RED userDir. Written on shutdown and every 60 s. Subscriptions, sessions and QoS 1/2 in-flight messages are not persisted. Disabled automatically if userDir is not writable.",
+      "limits": "Max subscriptions: distinct topic filters per client, 0 = unlimited (default 1000). Max packet size: largest packet accepted, 0 = no limit. Connect timeout: time a new connection has to send CONNECT (default 30). Drain timeout: a client that does not accept data for this long is disconnected (default 60). Empty fields use the default."
     },
     "placeholder": {
       "mqtt_port": "Enter MQTT port",
@@ -49,7 +54,12 @@
     "tabs-label": {
       "connection": "Connection",
       "persistence": "Persistence",
-      "security": "Security"
+      "security": "Security",
+      "limits": "Limits"
+    },
+    "warn": {
+      "subscribe-refused": "Client __client__: __count__ subscription(s) refused: __topics__",
+      "invalid-limit": "Invalid value for __name__: \"__value__\". Using the default."
     }
   }
 }

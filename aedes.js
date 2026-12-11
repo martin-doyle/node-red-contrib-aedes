@@ -32,6 +32,33 @@ module.exports = function (RED) {
   const listenerNodes = {};
 
   /**
+   * Reads a numeric broker limit from the node config.
+   *
+   * Empty or missing values (flows saved before the field existed) give
+   * `fallback`. A value that is not an integer >= `min` also gives `fallback`
+   * and logs a warning, so a hand-edited flow cannot pass a bad value to aedes.
+   *
+   * @param {Object} node - The broker node (for the warning).
+   * @param {Object} config - The node config.
+   * @param {string} name - The config property.
+   * @param {number} min - The smallest valid value.
+   * @param {number} [fallback] - The value to use otherwise.
+   * @returns {number|undefined} The limit, or `fallback`.
+   */
+  function limitSetting (node, config, name, min, fallback) {
+    const value = config[name];
+    if (value === undefined || value === null || String(value).trim() === '') {
+      return fallback;
+    }
+    const n = Number(value);
+    if (!Number.isInteger(n) || n < min) {
+      node.warn(RED._('aedes-mqtt-broker.warn.invalid-limit', { name, value: String(value) }));
+      return fallback;
+    }
+    return n;
+  }
+
+  /**
    * Handles a server upgrade.
    *
    * @param {Object} request - The request object.
@@ -423,6 +450,20 @@ module.exports = function (RED) {
     });
 
     broker.on('subscribe', function (subscriptions, client) {
+      // aedes reports refused filters with their SUBACK code (>= 0x80) as qos,
+      // e.g. 0x80/0x97 past maxSubscriptions or 0x9E for $share/...
+      // One warning per SUBACK, at most 5 topics listed.
+      const refused = subscriptions.filter(function (s) { return s.qos >= 0x80; });
+      if (refused.length > 0) {
+        const topics = refused.slice(0, 5).map(function (s) {
+          return s.topic + ' (0x' + s.qos.toString(16) + ')';
+        }).join(', ') + (refused.length > 5 ? ', ...' : '');
+        node.warn(RED._('aedes-mqtt-broker.warn.subscribe-refused', {
+          client: client ? client.id : '',
+          count: refused.length,
+          topics
+        }));
+      }
       for (const subscription of subscriptions) {
         node.send([{
           topic: 'subscribe',
@@ -605,9 +646,29 @@ module.exports = function (RED) {
 
     const node = this;
 
-    // Cap on distinct topic filters per client (GHSA-7rcr-g932-x8pv).
-    // aedes defaults to 0 (unlimited); filters past the cap get SUBACK 0x80.
-    const aedesSettings = { maxSubscriptions: 1000 };
+    // Broker limits from the "Limits" tab. Flows saved before 2.0.0 have no
+    // such fields: they get the defaults below.
+    const aedesSettings = {
+      // Cap on distinct topic filters per client (GHSA-7rcr-g932-x8pv).
+      // aedes defaults to 0 (unlimited); filters past the cap get SUBACK
+      // 0x80 (MQTT 5: 0x97).
+      maxSubscriptions: limitSetting(node, config, 'max_subscriptions', 0, 1000)
+    };
+    // The remaining limits are only set when given, so the aedes defaults
+    // (no packet size limit, connectTimeout 30 s, drainTimeout 60 s) apply
+    // otherwise.
+    const maxPacketSize = limitSetting(node, config, 'max_packet_size', 0);
+    if (maxPacketSize !== undefined) {
+      aedesSettings.maximumPacketSize = maxPacketSize;
+    }
+    const connectTimeout = limitSetting(node, config, 'connect_timeout', 1);
+    if (connectTimeout !== undefined) {
+      aedesSettings.connectTimeout = connectTimeout * 1000;
+    }
+    const drainTimeout = limitSetting(node, config, 'drain_timeout', 1);
+    if (drainTimeout !== undefined) {
+      aedesSettings.drainTimeout = drainTimeout * 1000;
+    }
     const serverOptions = {};
 
     if (config.persistence_bind === 'mongodb' && config.dburl) {

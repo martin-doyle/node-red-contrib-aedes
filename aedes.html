@@ -157,10 +157,42 @@
                   data-i18n="[placeholder]aedes-mqtt-broker.placeholder.password">
           </div>
       </div>
+      <div id="aedes-broker-tab-limits" style="display:none">
+          <div class="form-row">
+              <label for="node-input-max_subscriptions" style="width: 40%;"><i class="fa fa-list"></i> <span
+                      data-i18n="aedes-mqtt-broker.label.max_subscriptions"></span></label>
+              <input type="text" id="node-input-max_subscriptions" style="width: 30%;">
+          </div>
+          <div class="form-row">
+              <label for="node-input-max_packet_size" style="width: 40%;"><i class="fa fa-arrows-h"></i> <span
+                      data-i18n="aedes-mqtt-broker.label.max_packet_size"></span></label>
+              <input type="text" id="node-input-max_packet_size" style="width: 30%;">
+          </div>
+          <div class="form-row">
+              <label for="node-input-connect_timeout" style="width: 40%;"><i class="fa fa-clock-o"></i> <span
+                      data-i18n="aedes-mqtt-broker.label.connect_timeout"></span></label>
+              <input type="text" id="node-input-connect_timeout" style="width: 30%;">
+          </div>
+          <div class="form-row">
+              <label for="node-input-drain_timeout" style="width: 40%;"><i class="fa fa-clock-o"></i> <span
+                      data-i18n="aedes-mqtt-broker.label.drain_timeout"></span></label>
+              <input type="text" id="node-input-drain_timeout" style="width: 30%;">
+          </div>
+          <div class="form-tips" data-i18n="aedes-mqtt-broker.tip.limits"></div>
+      </div>
   </div>
 </script>
 
 <script type="text/javascript">
+  // Valid: empty (default) or an integer >= min
+  function aedesLimitValidator (min) {
+    return function (v) {
+      if (v === '' || v === null || v === undefined) return true;
+      var n = Number(v);
+      return Number.isInteger(n) && n >= min;
+    };
+  }
+
   RED.nodes.registerType('aedes broker', {
     category: 'network',
     defaults: {
@@ -203,7 +235,12 @@
       persistence_bind: { value: 'memory', required: true },
       dburl: { value: '', required: false },
       persist_to_file: { value: false },
-      usetls: { value: false }
+      usetls: { value: false },
+      // Limits: empty means default (see aedes.js limitSetting)
+      max_subscriptions: { value: 1000, validate: aedesLimitValidator(0) },
+      max_packet_size: { value: 0, validate: aedesLimitValidator(0) },
+      connect_timeout: { value: 30, validate: aedesLimitValidator(1) },
+      drain_timeout: { value: 60, validate: aedesLimitValidator(1) }
     },
     credentials: {
       username: { type: 'text' },
@@ -242,6 +279,10 @@
       tabs.addTab({
         id: 'aedes-broker-tab-security',
         label: this._('aedes-mqtt-broker.tabs-label.security')
+      });
+      tabs.addTab({
+        id: 'aedes-broker-tab-limits',
+        label: this._('aedes-mqtt-broker.tabs-label.limits')
       });
       setTimeout(function () {
         tabs.resize();

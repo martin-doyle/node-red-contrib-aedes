@@ -32,7 +32,7 @@ Just put this node on Node-RED and hit the deploy button. The MQTT Broker will r
 - SSL / TLS
 - Message Persistence (In-memory or MongoDB)
 - File-based snapshot persistence
-- Limit of 1000 distinct topic filters per client: filters beyond the limit are refused (SUBACK return code 128, MQTT 5: `0x97`)
+- Configurable limits (tab *Limits*): distinct topic filters per client (default 1000; filters beyond the limit are refused with SUBACK return code 128, MQTT 5: `0x97`, and logged as a warning), maximum packet size, connect timeout and drain timeout
 
 For more information see [Aedes](https://github.com/moscajs/aedes/blob/master/README.md#features).
 

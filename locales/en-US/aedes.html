@@ -64,9 +64,30 @@
     <p>Set a username and password to require client authentication.
     Leave both fields blank to allow anonymous connections.
     Only a single set of credentials is supported.</p>
-    <p>Each client can subscribe to at most 1000 distinct topic filters. Filters
-    beyond this limit are refused (SUBACK return code 128, MQTT 5: 0x97); the client's
-    existing subscriptions keep working.</p>
+
+    <h4>Limits</h4>
+    <dl class="message-properties">
+        <dt>Max subscriptions per client</dt>
+        <dd>Distinct topic filters one client may subscribe to (default 1000,
+        0 = unlimited). Filters beyond the limit are refused (SUBACK return code
+        128, MQTT 5: 0x97); the client's existing subscriptions keep working.
+        Raise it for clients with very many subscriptions, e.g. a large Home
+        Assistant installation.</dd>
+        <dt>Max packet size</dt>
+        <dd>Largest packet in bytes the broker accepts (default 0 = no limit).
+        Larger packets are refused and the client is disconnected; MQTT 5
+        clients are told the limit when they connect. Useful when the broker is
+        reachable from untrusted networks or runs on a device with little
+        memory.</dd>
+        <dt>Connect timeout</dt>
+        <dd>Seconds a new connection has to send its CONNECT packet (default 30).</dd>
+        <dt>Drain timeout</dt>
+        <dd>Seconds the broker waits for a client that does not accept data
+        before it disconnects the client (default 60). A lower value keeps a
+        slow or frozen client from holding up delivery to other clients.</dd>
+    </dl>
+    <p>Empty fields use the default. Refused subscriptions are logged as a
+    warning with the client id and the topics.</p>
 
     <h4>Event Topics</h4>
     <p>The first output emits the following events:</p>

@@ -67,9 +67,32 @@
     <p>Legen Sie einen Benutzernamen und ein Passwort fest, um eine Client-Authentifizierung
     zu erzwingen. Lassen Sie beide Felder leer, um anonyme Verbindungen zu erlauben.
     Es wird nur ein einzelnes Zugangsdatenpaar unterstützt.</p>
-    <p>Jeder Client kann höchstens 1000 verschiedene Topic-Filter abonnieren.
-    Weitere Filter werden abgelehnt (SUBACK-Rückgabecode 128, MQTT 5: 0x97); die bestehenden
-    Abonnements des Clients bleiben erhalten.</p>
+
+    <h4>Limits</h4>
+    <dl class="message-properties">
+        <dt>Max. Abonnements pro Client</dt>
+        <dd>Verschiedene Topic-Filter, die ein Client abonnieren darf (Standard
+        1000, 0 = unbegrenzt). Weitere Filter werden abgelehnt
+        (SUBACK-Rückgabecode 128, MQTT 5: 0x97); die bestehenden Abonnements des
+        Clients bleiben erhalten. Erhöhen Sie den Wert für Clients mit sehr
+        vielen Abonnements, z. B. eine große Home-Assistant-Installation.</dd>
+        <dt>Max. Paketgröße</dt>
+        <dd>Größtes Paket in Bytes, das der Broker annimmt (Standard 0 = keine
+        Grenze). Größere Pakete werden abgelehnt und der Client wird getrennt;
+        MQTT-5-Clients wird die Grenze beim Verbinden mitgeteilt. Sinnvoll, wenn
+        der Broker aus nicht vertrauenswürdigen Netzen erreichbar ist oder auf
+        einem Gerät mit wenig Speicher läuft.</dd>
+        <dt>Verbindungs-Timeout</dt>
+        <dd>Sekunden, in denen eine neue Verbindung ihr CONNECT-Paket senden muss
+        (Standard 30).</dd>
+        <dt>Drain-Timeout</dt>
+        <dd>Sekunden, die der Broker auf einen Client wartet, der keine Daten
+        annimmt, bevor er ihn trennt (Standard 60). Ein kleinerer Wert verhindert,
+        dass ein langsamer oder hängender Client die Zustellung an andere Clients
+        aufhält.</dd>
+    </dl>
+    <p>Leere Felder verwenden den Standardwert. Abgelehnte Abonnements werden
+    als Warnung mit Client-ID und Topics protokolliert.</p>
 
     <h4>Ereignis-Topics</h4>
     <p>Der erste Ausgang sendet folgende Ereignisse:</p>

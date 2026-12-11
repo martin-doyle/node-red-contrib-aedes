@@ -30,10 +30,15 @@
       "persistence_mongodb": "MongoDB",
       "persistence_level": "LevelDB",
       "dburl": "DB-URL",
-      "persist_to_file": "Zustand über Neustarts hinweg speichern"
+      "persist_to_file": "Zustand über Neustarts hinweg speichern",
+      "max_subscriptions": "Max. Abonnements pro Client",
+      "max_packet_size": "Max. Paketgröße (Bytes)",
+      "connect_timeout": "Verbindungs-Timeout (s)",
+      "drain_timeout": "Drain-Timeout (s)"
     },
     "tip": {
-      "persist_to_file": "Speichert Retained Messages als JSON-Datei im Node-RED userDir. Wird beim Herunterfahren und alle 60 s geschrieben. Subscriptions, Sessions und QoS 1/2 In-Flight-Nachrichten werden nicht gespeichert. Wird automatisch deaktiviert, wenn userDir nicht beschreibbar ist."
+      "persist_to_file": "Speichert Retained Messages als JSON-Datei im Node-RED userDir. Wird beim Herunterfahren und alle 60 s geschrieben. Subscriptions, Sessions und QoS 1/2 In-Flight-Nachrichten werden nicht gespeichert. Wird automatisch deaktiviert, wenn userDir nicht beschreibbar ist.",
+      "limits": "Max. Abonnements: verschiedene Topic-Filter pro Client, 0 = unbegrenzt (Standard 1000). Max. Paketgröße: größtes angenommenes Paket, 0 = keine Grenze. Verbindungs-Timeout: Zeit, in der eine neue Verbindung CONNECT senden muss (Standard 30). Drain-Timeout: Ein Client, der so lange keine Daten annimmt, wird getrennt (Standard 60). Leere Felder verwenden den Standardwert."
     },
     "placeholder": {
       "mqtt_port": "MQTT-Port eingeben",
@@ -49,7 +54,12 @@
     "tabs-label": {
       "connection": "Verbindung",
       "persistence": "Persistenz",
-      "security": "Sicherheit"
+      "security": "Sicherheit",
+      "limits": "Limits"
+    },
+    "warn": {
+      "subscribe-refused": "Client __client__: __count__ Abonnement(s) abgelehnt: __topics__",
+      "invalid-limit": "Ungültiger Wert für __name__: \"__value__\". Der Standardwert wird verwendet."
     }
   }
 }
