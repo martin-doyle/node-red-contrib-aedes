@@ -1,5 +1,13 @@
 # node-red-contrib-aedes Changelog
 
+## Dec 11, 2026, Version 2.0.0-beta.2 (beta, npm tag `beta`)
+### Notable changes
+- New editor tab *Limits*: maximum subscriptions per client (default 1000,
+  0 = unlimited), maximum packet size, connect timeout and drain timeout.
+  Existing flows keep their current behaviour
+- Refused subscriptions (for example past the subscription limit or `$share`
+  filters) are logged as warnings with client ID and reason code
+
 ## Dec 10, 2026, Version 2.0.0-beta.1 (beta, npm tag `beta`)
 ### Notable changes
 - Breaking: requires Node.js 22.19 or later
