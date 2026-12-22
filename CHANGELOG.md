@@ -1,5 +1,11 @@
 # node-red-contrib-aedes Changelog
 
+## Dec 22, 2026, Version 2.0.0-beta.3 (beta, npm tag `beta`)
+### Notable changes
+- Update aedes to version 2.2 (security and robustness fixes: inbound QoS 2
+  limit per session across reconnects, last will handling, client takeover)
+- Update ws to version 8.23 (security fix GHSA-37g9-w4hg-h9qr)
+
 ## Dec 11, 2026, Version 2.0.0-beta.2 (beta, npm tag `beta`)
 ### Notable changes
 - New editor tab *Limits*: maximum subscriptions per client (default 1000,

@@ -41,7 +41,7 @@ For more information see [Aedes](https://github.com/moscajs/aedes/blob/master/RE
 > This is a **beta** of version 2.0. It is published on npm under the `beta`
 > tag; the default install (`latest`) stays on version 1.x.
 
-This version is based on **aedes 2.1**, accepts MQTT 3.1, 3.1.1 and 5.0
+This version is based on **aedes 2.2**, accepts MQTT 3.1, 3.1.1 and 5.0
 clients over TCP, TLS and WebSocket and requires **Node.js 22.19 or later**.
 It is meant for users who need MQTT 5 now, e.g. for Home Assistant or evcc
 ([issue #97](https://github.com/martin-doyle/node-red-contrib-aedes/issues/97)).
@@ -105,7 +105,7 @@ You can also bind the WebSocket to the root `"/"` path and having `wss://yourser
  
 ## Version Compatibility
 
-Version 1.x is based on **Aedes version 1.3** and requires **Node.js >= 20** and **Node-RED >= 3.0**. The MQTT 5 beta 2.0.0-beta is based on **Aedes version 2.1** (see above) and requires **Node.js >= 22.19**.
+Version 1.x is based on **Aedes version 1.3** and requires **Node.js >= 20** and **Node-RED >= 3.0**. The MQTT 5 beta 2.0.0-beta is based on **Aedes version 2.2** (see above) and requires **Node.js >= 22.19**.
 
 **Version 0.15.x is deprecated.** It was based on Aedes 0.51 and is no longer maintained. It has the same requirements as the current version (Node.js >= 20, Node-RED >= 3.0), so please upgrade to the latest 1.x release:
 ```sh
