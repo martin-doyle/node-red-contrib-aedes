@@ -52,12 +52,13 @@ The current version is based on **Aedes version 1.3** and requires **Node.js >= 
 npm install node-red-contrib-aedes@latest
 ```
 
-If you are running an older Node.js version (e.g. on locked-down or legacy hardware), you can use version **0.11.x** of this package. It is kept for these systems but no longer receives fixes: it is based on Aedes 0.49, which has known security vulnerabilities that are fixed only in newer Aedes versions. **Use version 0.11.x only in trusted networks** and do not expose the broker to the internet or to untrusted clients.
+If you are running an older Node.js version (e.g. on locked-down or legacy hardware), you can use the legacy version **0.11.5** of this package. It is kept for these systems but no longer receives fixes: it is based on Aedes 0.49, which has known security vulnerabilities that are fixed only in newer Aedes versions. **Use the legacy version only in trusted networks** and do not expose the broker to the internet or to untrusted clients.
 
-To install the compatible version using the `version-11` dist-tag:
+To install the legacy version using the `legacy` dist-tag:
 ```sh
-npm install node-red-contrib-aedes@version-11
+npm install node-red-contrib-aedes@legacy
 ```
+The older `version-11` dist-tag points to the same version and keeps working.
 
 For more details, see [issue #85](https://github.com/martin-doyle/node-red-contrib-aedes/issues/85).
 
